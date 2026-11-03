@@ -21,3 +21,11 @@ add_executable(TestStructures
 add_executable(Act25BST
         Assignments/Act2.5-BST/main.cpp
 )
+
+add_executable(Act14SearchAlgorithms
+        Assignments/Act1.4-SearchAlgorithms/Act14SearchAlgorithms.cpp
+)
+
+add_executable(Act14UniqueCharacter
+        Assignments/Act1.4-SearchAlgorithms/Act14UniqueCharacter.cpp
+)
