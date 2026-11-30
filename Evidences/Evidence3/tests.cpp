@@ -5,6 +5,7 @@
 #include <vector>
 #include "Heap.h"
 #include "LectorJSON.h"
+#include "Ordenamiento.h"
 
 int failures = 0;
 int cases = 0;
@@ -177,6 +178,36 @@ void probarRegistros() {
     comprobar("Mensaje con espacios se rechaza", false, blank.validar(error));
 }
 
+void probarOrdenamientos() {
+    std::cout << "\n=== ORDENAMIENTOS CON METRICAS ===\n";
+    Registro a = registroPrueba("10.14.9.200", "A");
+    Registro b = registroPrueba("10.14.9.200", "B");
+    Registro otherIP = registroPrueba("10.14.100.3", "Otra IP");
+    Registro later = registroPrueba("10.14.9.200", "Mas tarde");
+    later.time = "04:46:02";
+    std::string error;
+    later.validar(error);
+    const std::vector<Registro> values = {otherIP, later, b, a, a};
+    ResultadoOrdenamiento ascending = heapSortMedido(values, true);
+    ResultadoOrdenamiento descending = heapSortMedido(values, false);
+    comprobar("Cantidad de registros ordenados", 5, ascending.records.size());
+    comprobar("Altura con 5 registros", 3, ascending.height);
+    comprobar("Primero ascendente: IP y mensaje", "A", ascending.records.front().message);
+    comprobar("Desempate por mensaje", "B", ascending.records[2].message);
+    comprobar("Desempate por hora", "Mas tarde", ascending.records[3].message);
+    comprobar("Ultimo ascendente: IP numerica", "10.14.100.3", ascending.records.back().ip);
+    comprobar("Primero descendente", "10.14.100.3", descending.records.front().ip);
+    comprobar("Ultimo descendente", "A", descending.records.back().message);
+    comprobar("Se conservan duplicados exactos", "A", ascending.records[1].message);
+    comprobar("Archivo original conserva orden", "Otra IP", values.front().message);
+    comprobar("Comparaciones registradas", true, ascending.comparisons > 0);
+    comprobar("Experimento con el doble de registros", 10, heapSortMedido(values, true, 2).records.size());
+    comprobar("Ordenamiento medido vacio", 0, heapSortMedido(std::vector<Registro>{}, true).records.size());
+    comprobar("Ordenamiento medido de un registro", 0, heapSortMedido(std::vector<Registro>{a}, false).comparisons);
+    comprobar("Clasificacion aproximada a n log n", 3, clasificarCrecimiento(7301, 2.15));
+    comprobar("Factor cuatro con dos registros", 4, clasificarCrecimiento(2, 4.0));
+}
+
 void probarArchivo() {
     std::cout << "\n=== LECTURA DE log607-3.json ===\n";
     std::filesystem::path path = std::filesystem::path(__FILE__).parent_path() / "data/log607-3.json";
@@ -204,6 +235,7 @@ int main() {
     probarHeap();
     probarBST();
     probarRegistros();
+    probarOrdenamientos();
     probarArchivo();
     std::cout << "\nPruebas: " << cases << " | Fallos: " << failures << '\n';
     std::cout << "Alturas medidas en niveles. Comparaciones: llamadas al comparador.\n";

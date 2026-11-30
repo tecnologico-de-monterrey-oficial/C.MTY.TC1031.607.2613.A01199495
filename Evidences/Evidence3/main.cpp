@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include "LectorJSON.h"
+#include "Ordenamiento.h"
 
 std::string rutaPredeterminada() {
     std::filesystem::path besideSource = std::filesystem::path(__FILE__).parent_path() / "data/log607-3.json";
@@ -57,7 +58,10 @@ int main() {
                   << "5. Salir\n";
         int option;
         if (!leerOpcion(option) || option == 5) break;
-        std::cout << "Esta opcion aun no esta disponible.\n";
+        if (option == 1 || option == 2) {
+            std::filesystem::path directory = std::filesystem::absolute(std::filesystem::path(__FILE__)).parent_path();
+            if (!ordenarLogs(records, option == 2, directory)) break;
+        } else std::cout << "Esta opcion aun no esta disponible.\n";
     }
     return 0;
 }
