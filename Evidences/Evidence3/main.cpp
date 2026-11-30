@@ -5,6 +5,7 @@
 #include <vector>
 #include "LectorJSON.h"
 #include "Ordenamiento.h"
+#include "Consultas.h"
 
 std::string rutaPredeterminada() {
     std::filesystem::path besideSource = std::filesystem::path(__FILE__).parent_path() / "data/log607-3.json";
@@ -48,8 +49,9 @@ int main() {
         std::cout << "Posicion " << invalid.position << " (linea " << invalid.line
                   << "): " << invalid.reason << '\n';
     }
+    const int treeHeight = ips.height();
     std::cout << "IPs distintas: " << ips.size() << '\n'
-              << "Altura del BST (niveles): " << ips.height() << '\n';
+              << "Altura del BST (niveles): " << treeHeight << '\n';
     while (true) {
         std::cout << "\n1. Ordenar de mayor a menor (MaxHeap)\n"
                   << "2. Ordenar de menor a mayor (MinHeap)\n"
@@ -61,7 +63,8 @@ int main() {
         if (option == 1 || option == 2) {
             std::filesystem::path directory = std::filesystem::absolute(std::filesystem::path(__FILE__)).parent_path();
             if (!ordenarLogs(records, option == 2, directory)) break;
-        } else std::cout << "Esta opcion aun no esta disponible.\n";
+        } else if (option == 3) mostrarTop10(ips);
+        else if (option == 4 && !buscarIP(ips, treeHeight)) break;
     }
     return 0;
 }

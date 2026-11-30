@@ -34,6 +34,7 @@ private:
         }
     }
 
+    // IA (resumen): "Usa estos archivos como base del Heap". Aceptada: el comparador permite usar MaxHeap y MinHeap.
     void shiftDown(std::size_t index) {
         while (index < heap.size() / 2) {
             std::size_t first = index * 2 + 1;
@@ -114,20 +115,27 @@ public:
     using Heap<T, std::greater<T>>::Heap;
 };
 
+template <typename T, typename Compare>
+std::vector<T> heapSort(const std::vector<T>& list, Compare comparator,
+                        std::size_t& comparisons, int& height, int repetitions = 1) {
+    std::vector<T> result;
+    result.reserve(list.size() * static_cast<std::size_t>(repetitions));
+    Heap<T, Compare> heap(comparator);
+    for (int repetition = 0; repetition < repetitions; ++repetition) {
+        for (const T& value : list) heap.push(value);
+    }
+    height = heap.height();
+    while (!heap.empty()) result.push_back(heap.pop());
+    comparisons = heap.getComparisons();
+    return result;
+}
+
 template <typename T>
 std::vector<T> heapSort(const std::vector<T>& list, bool ascending) {
-    std::vector<T> result;
-    result.reserve(list.size());
-    if (ascending) {
-        MinHeap<T> heap;
-        for (const T& value : list) heap.push(value);
-        while (!heap.empty()) result.push_back(heap.pop());
-    } else {
-        Heap<T> heap;
-        for (const T& value : list) heap.push(value);
-        while (!heap.empty()) result.push_back(heap.pop());
-    }
-    return result;
+    std::size_t comparisons = 0;
+    int height = 0;
+    if (ascending) return heapSort(list, std::greater<T>{}, comparisons, height);
+    return heapSort(list, std::less<T>{}, comparisons, height);
 }
 
 #endif

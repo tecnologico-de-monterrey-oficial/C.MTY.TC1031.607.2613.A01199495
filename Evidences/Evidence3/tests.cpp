@@ -3,9 +3,10 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include "Heap.h"
+#include "../../Assignments/Act2.7-Heap/Heap.h"
 #include "LectorJSON.h"
 #include "Ordenamiento.h"
+#include "Consultas.h"
 
 int failures = 0;
 int cases = 0;
@@ -126,6 +127,24 @@ void probarBST() {
     }
     comprobar("15 IPs insertadas ordenadas: altura", 15, ordered.height());
     comprobar("Mismas IPs en orden equilibrado: altura", 4, balanced.height());
+
+    BST<int> original;
+    for (int value : {20, 10, 30, 25, 25, 35}) original.insert(value);
+    comprobar("Act 2.5: find conserva su funcion", true, original.find(25));
+    comprobar("Act 2.5: nivel de un nodo", 3, original.whatLevelAmI(35));
+    std::ostringstream traversal;
+    std::streambuf* previous = std::cout.rdbuf(traversal.rdbuf());
+    original.visit(4);
+    std::cout.rdbuf(previous);
+    comprobar("Act 2.5: recorrido con Queue de Act 2.3", "20 10 30 25 35 \n", traversal.str());
+    original.remove(20);
+    comprobar("Act 2.5: borrar nodo con dos hijos", 0, original.search(20).count);
+    comprobar("Act 2.5: conservar contador del sucesor", 2, original.search(25).count);
+    comprobar("Act 2.5: actualizar cantidad al borrar", 4, original.size());
+    original.remove(25);
+    comprobar("Act 2.5: borrar llave con contador", false, original.find(25));
+    original.remove(99);
+    comprobar("Act 2.5: borrar inexistente conserva nodos", 3, original.size());
 }
 
 void probarRegistros() {
@@ -208,6 +227,28 @@ void probarOrdenamientos() {
     comprobar("Factor cuatro con dos registros", 4, clasificarCrecimiento(2, 4.0));
 }
 
+void probarTop10() {
+    std::cout << "\n=== TOP 10 CON ESTRUCTURAS DE ASSIGNMENTS ===\n";
+    BST<std::uint32_t> tree;
+    comprobar("Top de arbol vacio", 0, obtenerTop10(tree).top.size());
+    std::uint32_t base = 0;
+    convertirIP("10.0.0.0", base);
+    for (int value : {2, 1, 2, 1, 3}) tree.insert(base + static_cast<std::uint32_t>(value));
+    ResultadoTop small = obtenerTop10(tree);
+    comprobar("Top con menos de 10 IPs", 3, small.top.size());
+    comprobar("Empate: IP menor primero", "10.0.0.1", textoIP(small.top[0].ip));
+    comprobar("Empate: segunda IP", "10.0.0.2", textoIP(small.top[1].ip));
+    comprobar("Conteo de la primera IP", 2, small.top[0].count);
+    comprobar("Sin IPs empatadas fuera del top", 0, small.ties);
+    tree.clear();
+    for (std::uint32_t i = 1; i <= 12; ++i) { tree.insert(base + i); tree.insert(base + i); }
+    ResultadoTop tied = obtenerTop10(tree);
+    comprobar("Top limita a 10 IPs", 10, tied.top.size());
+    comprobar("Empate en lugar 10: IP correcta", "10.0.0.10", textoIP(tied.top[9].ip));
+    comprobar("Empate en lugar 10: IPs excluidas", 2, tied.ties);
+    comprobar("Top no modifica el BST", 12, tree.size());
+}
+
 void probarArchivo() {
     std::cout << "\n=== LECTURA DE log607-3.json ===\n";
     std::filesystem::path path = std::filesystem::path(__FILE__).parent_path() / "data/log607-3.json";
@@ -229,6 +270,13 @@ void probarArchivo() {
     std::uint32_t ip = 0;
     convertirIP("192.168.4.17", ip);
     comprobar("BST cuenta 192.168.4.17", 57, ips.search(ip).count);
+    ResultadoTop ranking = obtenerTop10(ips);
+    comprobar("Top real: primera IP", "192.168.4.17", textoIP(ranking.top[0].ip));
+    comprobar("Top real: primer conteo", 57, ranking.top[0].count);
+    comprobar("Top real: lugar 10", "10.14.9.200", textoIP(ranking.top[9].ip));
+    comprobar("Top real: empate adicional", 1, ranking.ties);
+    convertirIP("8.8.8.8", ip);
+    comprobar("Busqueda real de IP inexistente", 0, ips.search(ip).count);
 }
 
 int main() {
@@ -236,6 +284,7 @@ int main() {
     probarBST();
     probarRegistros();
     probarOrdenamientos();
+    probarTop10();
     probarArchivo();
     std::cout << "\nPruebas: " << cases << " | Fallos: " << failures << '\n';
     std::cout << "Alturas medidas en niveles. Comparaciones: llamadas al comparador.\n";

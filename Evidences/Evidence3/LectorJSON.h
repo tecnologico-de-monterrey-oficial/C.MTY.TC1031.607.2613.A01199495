@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include "BST.h"
+#include "../../Assignments/Act2.5-BST/BST.h"
 #include "Registro.h"
 
 struct CampoJSON {

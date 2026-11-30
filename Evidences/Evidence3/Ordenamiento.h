@@ -10,7 +10,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include "Heap.h"
+#include "../../Assignments/Act2.7-Heap/Heap.h"
 #include "Registro.h"
 
 struct ComparadorRegistro {
@@ -30,17 +30,11 @@ struct ResultadoOrdenamiento {
 inline ResultadoOrdenamiento heapSortMedido(const std::vector<Registro>& records,
                                            bool ascending, int repetitions = 1) {
     ResultadoOrdenamiento result;
-    result.records.reserve(records.size() * static_cast<std::size_t>(repetitions));
-    Heap<Registro, ComparadorRegistro> heap(ComparadorRegistro{ascending});
     auto start = std::chrono::steady_clock::now();
-    for (int repetition = 0; repetition < repetitions; ++repetition) {
-        for (const Registro& record : records) heap.push(record);
-    }
-    result.height = heap.height();
-    while (!heap.empty()) result.records.push_back(heap.pop());
+    result.records = heapSort(records, ComparadorRegistro{ascending},
+                              result.comparisons, result.height, repetitions);
     auto finish = std::chrono::steady_clock::now();
     result.milliseconds = std::chrono::duration<double, std::milli>(finish - start).count();
-    result.comparisons = heap.getComparisons();
     return result;
 }
 
