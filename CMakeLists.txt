@@ -38,3 +38,9 @@ add_subdirectory(Evidences/Evidence3)
 add_executable(Act31Graph Assignments/Act3.1-Graph/main.cpp)
 add_executable(Act31GraphTests Assignments/Act3.1-Graph/tests/GraphTests.cpp)
 add_test(NAME Act31GraphTests COMMAND Act31GraphTests)
+
+add_executable(Act32HashTable Assignments/Act3.2-HashTable/main.cpp)
+add_executable(Act32HashTests Assignments/Act3.2-HashTable/tests/HashTests.cpp)
+add_test(NAME Act32HashTests COMMAND Act32HashTests)
+set_target_properties(Act32HashTable PROPERTIES
+    VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/Assignments/Act3.2-HashTable")

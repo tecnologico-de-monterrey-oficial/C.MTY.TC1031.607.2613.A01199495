@@ -33,3 +33,7 @@
 
 # Carpeta Tools
 /Tools
+
+# Reportes requeridos para Act 3.2
+!/Assignments/Act3.2-HashTable/encadenamiento.out
+!/Assignments/Act3.2-HashTable/sondeo.out
