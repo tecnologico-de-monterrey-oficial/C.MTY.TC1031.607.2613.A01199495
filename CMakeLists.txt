@@ -34,3 +34,7 @@ add_executable(Act27Heap
 
 enable_testing()
 add_subdirectory(Evidences/Evidence3)
+
+add_executable(Act31Graph Assignments/Act3.1-Graph/main.cpp)
+add_executable(Act31GraphTests Assignments/Act3.1-Graph/tests/GraphTests.cpp)
+add_test(NAME Act31GraphTests COMMAND Act31GraphTests)

@@ -1,16 +1,9 @@
-//
-// Created by Diego Villanueva Fernandez on 13/11/26.
-// Matricula: A01199495
-//
-
-# pragma once
+#pragma once
 #include <string>
 
-using namespace std;
-
+template <typename T = std::string>
 struct Edge {
-    string source;
-    string target;
-    int weight;
-    Edge() : source(""), target(""), weight(0) {};
+    T source;
+    T target;
+    int weight = 0;
 };
