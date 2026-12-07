@@ -113,3 +113,26 @@ y Ostersund en la 85. Esto ocurre porque la comparacion directa
 de bytes UTF-8 no trata las letras acentuadas como sus letras base.
 Normalizar permite comparar usando "malaga" y "ostersund",
 conservando los nombres originales al mostrarlos.
+
+## Opcion 3: recorridos BFS y DFS
+
+BFS usa una cola y muestra el nivel de cada ciudad.
+DFS usa una pila y reproduce el preorden recursivo.
+Ambos consideran conexiones por tren o carro y visitan los vecinos
+en orden alfabetico normalizado, respetando la direccion de las aristas.
+
+Desde Reykjavik se visitaron 3 ciudades: Reykjavik, Akureyri y Höfn.
+Sus niveles BFS fueron 0, 1 y 1.
+
+Desde Madrid se visitaron 82 de las 85 ciudades.
+Graz se rechazo como ciudad inexistente y una entrada vacia
+hizo que se solicitara nuevamente el nombre.
+
+La ultima ciudad recorrida fue Madrid. Los archivos output602-3.out
+y output602-4.out corresponden a ese inicio y terminan con:
+
+```text
+No alcanzables: Akureyri, Höfn, Reykjavik
+```
+
+Todas las pruebas del paso 3 pasaron.

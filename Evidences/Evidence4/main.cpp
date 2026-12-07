@@ -4,7 +4,9 @@
 //
 #include "LectorCSV.h"
 #include "Salidas.h"
+#include "Recorridos.h"
 #include <exception>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -152,6 +154,99 @@ void opcionAdyacencias(const GrafoCiudades& grafo) {
     std::cout << "Archivo generado: output602-2.out\n";
 }
 
+bool pedirCiudad(
+    const GrafoCiudades& grafo,
+    const std::string& mensaje,
+    std::size_t& indice
+) {
+    std::string nombre;
+
+    while (true) {
+        std::cout << mensaje;
+
+        if (!std::getline(std::cin, nombre)) return false;
+
+        nombre = recortar(nombre);
+
+        if (nombre.empty()) {
+            std::cout << "Escribe un nombre de ciudad.\n";
+            continue;
+        }
+
+        try {
+            const auto ciudad = grafo.buscarCiudad(nombre);
+
+            if (ciudad.encontrada) {
+                indice = ciudad.indice;
+                return true;
+            }
+
+            std::cout << "Ciudad inexistente: " << nombre << '\n';
+        } catch (const std::invalid_argument& error) {
+            std::cout << "Entrada invalida: " << error.what() << '\n';
+        }
+    }
+}
+
+bool opcionRecorridos(const GrafoCiudades& grafo) {
+    std::size_t inicio = 0;
+
+    if (!pedirCiudad(grafo, "Ciudad de inicio: ", inicio)) {
+        return false;
+    }
+
+    const RecorridosGrafo recorridos(grafo);
+
+    const auto bfs = recorridos.bfs(inicio);
+    const auto dfs = recorridos.dfs(inicio);
+
+    guardarSalida(
+        "output602-3.out",
+        textoRecorrido(grafo, bfs)
+    );
+
+    guardarSalida(
+        "output602-4.out",
+        textoRecorrido(grafo, dfs)
+    );
+
+    std::cout
+        << "\nBFS desde " << grafo.ciudad(inicio).original
+        << '\n'
+        << std::left << std::setw(28) << "Ciudad"
+        << "Nivel\n";
+
+    for (auto indice : bfs.orden) {
+        std::cout
+            << std::setw(28) << grafo.ciudad(indice).original
+            << bfs.niveles[indice]
+            << '\n';
+    }
+
+    std::cout
+        << textoNoAlcanzables(grafo, bfs)
+        << "\n\nDFS desde "
+        << grafo.ciudad(inicio).original
+        << '\n';
+
+    for (std::size_t i = 0; i < dfs.orden.size(); ++i) {
+        std::cout
+            << std::setw(5) << i + 1
+            << grafo.ciudad(dfs.orden[i]).original
+            << '\n';
+    }
+
+    std::cout
+        << textoNoAlcanzables(grafo, dfs)
+        << '\n'
+        << "Ciudades visitadas: " << bfs.orden.size()
+        << " de " << grafo.cantidadCiudades()
+        << '\n'
+        << "Archivos generados: output602-3.out y output602-4.out\n";
+
+    return true;
+}
+
 int main(int argc, char* argv[]) {
     if (argc > 2) {
         std::cerr << "Uso: " << argv[0] << " [archivo.csv]\n";
@@ -172,6 +267,7 @@ int main(int argc, char* argv[]) {
                 << "\n=== Agencia de viajes ===\n"
                 << "1. Ciudades en orden alfabetico\n"
                 << "2. Lista de adyacencias\n"
+                << "3. Recorridos BFS y DFS\n"
                 << "5. Salir\n"
                 << "Opcion: ";
 
@@ -181,9 +277,13 @@ int main(int argc, char* argv[]) {
 
             if (opcion == "5") break;
 
-            if (opcion != "1" && opcion != "2") {
+            if (
+                opcion != "1" &&
+                opcion != "2" &&
+                opcion != "3"
+            ) {
                 std::cout
-                    << "Opcion invalida. Elige 1, 2 o 5.\n";
+                    << "Opcion invalida. Elige 1, 2, 3 o 5.\n";
                 continue;
             }
 
@@ -196,8 +296,10 @@ int main(int argc, char* argv[]) {
             try {
                 if (opcion == "1") {
                     if (!opcionCiudades(carga.grafo)) break;
-                } else {
+                } else if (opcion == "2") {
                     opcionAdyacencias(carga.grafo);
+                } else {
+                    if (!opcionRecorridos(carga.grafo)) break;
                 }
             } catch (const std::exception& error) {
                 std::cout << "Error: " << error.what() << '\n';

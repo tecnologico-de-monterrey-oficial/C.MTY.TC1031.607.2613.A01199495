@@ -77,6 +77,8 @@ add_executable(Evidence4
         Evidences/Evidence4/OrdenCiudades.h
         Evidences/Evidence4/Salidas.h
         Evidences/Evidence4/PruebasSalidas.h
+        Evidences/Evidence4/Recorridos.h
+        Evidences/Evidence4/PruebasRecorridos.h
 )
 
 add_executable(Evidence4Tests
