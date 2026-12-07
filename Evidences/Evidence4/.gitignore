@@ -1,0 +1,9 @@
+/evidence4
+/tests
+/build/
+*.dSYM/
+
+!output602-1.out
+!output602-2.out
+!output602-3.out
+!output602-4.out

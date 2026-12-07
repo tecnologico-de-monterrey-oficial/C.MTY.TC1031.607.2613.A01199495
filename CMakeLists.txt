@@ -33,14 +33,59 @@ add_executable(Act27Heap
 )
 
 enable_testing()
+
 add_subdirectory(Evidences/Evidence3)
 
-add_executable(Act31Graph Assignments/Act3.1-Graph/main.cpp)
-add_executable(Act31GraphTests Assignments/Act3.1-Graph/tests/GraphTests.cpp)
-add_test(NAME Act31GraphTests COMMAND Act31GraphTests)
+add_executable(Act31Graph
+        Assignments/Act3.1-Graph/main.cpp
+)
 
-add_executable(Act32HashTable Assignments/Act3.2-HashTable/main.cpp)
-add_executable(Act32HashTests Assignments/Act3.2-HashTable/tests/HashTests.cpp)
-add_test(NAME Act32HashTests COMMAND Act32HashTests)
+add_executable(Act31GraphTests
+        Assignments/Act3.1-Graph/tests/GraphTests.cpp
+)
+
+add_test(
+        NAME Act31GraphTests
+        COMMAND Act31GraphTests
+)
+
+add_executable(Act32HashTable
+        Assignments/Act3.2-HashTable/main.cpp
+)
+
+add_executable(Act32HashTests
+        Assignments/Act3.2-HashTable/tests/HashTests.cpp
+)
+
+add_test(
+        NAME Act32HashTests
+        COMMAND Act32HashTests
+)
+
 set_target_properties(Act32HashTable PROPERTIES
-    VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/Assignments/Act3.2-HashTable")
+        VS_DEBUGGER_WORKING_DIRECTORY
+        "${CMAKE_CURRENT_SOURCE_DIR}/Assignments/Act3.2-HashTable"
+)
+
+add_executable(Evidence4
+        Evidences/Evidence4/main.cpp
+        Evidences/Evidence4/Normalizacion.h
+        Evidences/Evidence4/TablaCiudades.h
+        Evidences/Evidence4/Ruta.h
+        Evidences/Evidence4/GrafoCiudades.h
+        Evidences/Evidence4/LectorCSV.h
+)
+
+add_executable(Evidence4Tests
+        Evidences/Evidence4/tests.cpp
+)
+
+add_test(
+        NAME Evidence4Tests
+        COMMAND Evidence4Tests
+)
+
+set_tests_properties(Evidence4Tests PROPERTIES
+        WORKING_DIRECTORY
+        "${CMAKE_CURRENT_SOURCE_DIR}/Evidences/Evidence4"
+)
