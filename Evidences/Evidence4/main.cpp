@@ -5,6 +5,7 @@
 #include "LectorCSV.h"
 #include "Salidas.h"
 #include "Recorridos.h"
+#include "Dijkstra.h"
 #include <exception>
 #include <iomanip>
 #include <iostream>
@@ -247,6 +248,151 @@ bool opcionRecorridos(const GrafoCiudades& grafo) {
     return true;
 }
 
+bool pedirPrediccionRuta(
+    const std::string& pregunta,
+    std::string& respuesta
+) {
+    while (true) {
+        std::cout << pregunta;
+
+        if (!std::getline(std::cin, respuesta)) return false;
+
+        respuesta = recortar(respuesta);
+
+        if (!respuesta.empty()) return true;
+
+        std::cout << "Escribe tu prediccion.\n";
+    }
+}
+
+void compararRutasMedio(
+    const ResultadoRuta& corta,
+    const ResultadoRuta& rapida,
+    Medio medio
+) {
+    if (!corta.existe || !rapida.existe) return;
+
+    std::cout
+        << "En " << nombreMedio(medio)
+        << ", la ruta mas corta y la mas rapida "
+        << (corta.camino == rapida.camino
+            ? "coinciden."
+            : "son diferentes.")
+        << '\n';
+}
+
+bool opcionRutas(const GrafoCiudades& grafo) {
+    std::size_t origen = 0;
+    std::size_t destino = 0;
+
+    if (
+        !pedirCiudad(grafo, "Ciudad de origen: ", origen) ||
+        !pedirCiudad(grafo, "Ciudad de destino: ", destino)
+    ) {
+        return false;
+    }
+
+    if (origen == destino) {
+        std::cout
+            << "Origen y destino son la misma ciudad: "
+            << grafo.ciudad(origen).original
+            << ". El recorrido tiene 0 km, 0:00 y 0 tramos.\n";
+
+        return true;
+    }
+
+    std::string prediccionRutas;
+    std::string prediccionMedio;
+
+    if (
+        !pedirPrediccionRuta(
+            "Antes de calcular, crees que la ruta mas corta y la mas rapida coincidiran en tren y en carro? ",
+            prediccionRutas
+        ) ||
+        !pedirPrediccionRuta(
+            "Que medio crees que sera mas rapido, tren o carro, y por que? ",
+            prediccionMedio
+        )
+    ) {
+        return false;
+    }
+
+    const RutasGrafo rutas(grafo);
+
+    const auto trenKm = rutas.dijkstra(
+        origen, destino, Medio::Tren, Metrica::Km
+    );
+
+    const auto trenTiempo = rutas.dijkstra(
+        origen, destino, Medio::Tren, Metrica::Minutos
+    );
+
+    const auto carroKm = rutas.dijkstra(
+        origen, destino, Medio::Carro, Metrica::Km
+    );
+
+    const auto carroTiempo = rutas.dijkstra(
+        origen, destino, Medio::Carro, Metrica::Minutos
+    );
+
+    std::cout
+        << "\nConsulta: "
+        << grafo.ciudad(origen).original
+        << " -> "
+        << grafo.ciudad(destino).original
+        << "\nPrediccion de rutas: " << prediccionRutas
+        << "\nPrediccion de medio: " << prediccionMedio
+        << '\n'
+        << textoResultadoRuta(
+            grafo, trenKm, origen, destino,
+            Medio::Tren, Metrica::Km
+        )
+        << textoResultadoRuta(
+            grafo, trenTiempo, origen, destino,
+            Medio::Tren, Metrica::Minutos
+        )
+        << textoResultadoRuta(
+            grafo, carroKm, origen, destino,
+            Medio::Carro, Metrica::Km
+        )
+        << textoResultadoRuta(
+            grafo, carroTiempo, origen, destino,
+            Medio::Carro, Metrica::Minutos
+        )
+        << '\n';
+
+    compararRutasMedio(trenKm, trenTiempo, Medio::Tren);
+    compararRutasMedio(carroKm, carroTiempo, Medio::Carro);
+
+    if (trenTiempo.existe && carroTiempo.existe) {
+        if (trenTiempo.minutos < carroTiempo.minutos) {
+            std::cout
+                << "La ruta mas rapida es en tren: "
+                << formatoTiempo(trenTiempo.minutos)
+                << ".\n";
+        } else if (carroTiempo.minutos < trenTiempo.minutos) {
+            std::cout
+                << "La ruta mas rapida es en carro: "
+                << formatoTiempo(carroTiempo.minutos)
+                << ".\n";
+        } else {
+            std::cout
+                << "Las rutas mas rapidas de tren y carro tardan lo mismo.\n";
+        }
+    } else if (trenTiempo.existe) {
+        std::cout
+            << "Solo hay ruta en tren entre estas ciudades.\n";
+    } else if (carroTiempo.existe) {
+        std::cout
+            << "Solo hay ruta en carro entre estas ciudades.\n";
+    } else {
+        std::cout
+            << "No hay ruta por ninguno de los dos medios.\n";
+    }
+
+    return true;
+}
+
 int main(int argc, char* argv[]) {
     if (argc > 2) {
         std::cerr << "Uso: " << argv[0] << " [archivo.csv]\n";
@@ -268,6 +414,7 @@ int main(int argc, char* argv[]) {
                 << "1. Ciudades en orden alfabetico\n"
                 << "2. Lista de adyacencias\n"
                 << "3. Recorridos BFS y DFS\n"
+                << "4. Rutas entre dos ciudades\n"
                 << "5. Salir\n"
                 << "Opcion: ";
 
@@ -280,10 +427,11 @@ int main(int argc, char* argv[]) {
             if (
                 opcion != "1" &&
                 opcion != "2" &&
-                opcion != "3"
+                opcion != "3" &&
+                opcion != "4"
             ) {
                 std::cout
-                    << "Opcion invalida. Elige 1, 2, 3 o 5.\n";
+                    << "Opcion invalida. Elige del 1 al 5.\n";
                 continue;
             }
 
@@ -298,8 +446,10 @@ int main(int argc, char* argv[]) {
                     if (!opcionCiudades(carga.grafo)) break;
                 } else if (opcion == "2") {
                     opcionAdyacencias(carga.grafo);
-                } else {
+                } else if (opcion == "3") {
                     if (!opcionRecorridos(carga.grafo)) break;
+                } else {
+                    if (!opcionRutas(carga.grafo)) break;
                 }
             } catch (const std::exception& error) {
                 std::cout << "Error: " << error.what() << '\n';

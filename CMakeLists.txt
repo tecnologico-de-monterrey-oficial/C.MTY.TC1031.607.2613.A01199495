@@ -79,6 +79,8 @@ add_executable(Evidence4
         Evidences/Evidence4/PruebasSalidas.h
         Evidences/Evidence4/Recorridos.h
         Evidences/Evidence4/PruebasRecorridos.h
+        Evidences/Evidence4/Dijkstra.h
+        Evidences/Evidence4/PruebasDijkstra.h
 )
 
 add_executable(Evidence4Tests
