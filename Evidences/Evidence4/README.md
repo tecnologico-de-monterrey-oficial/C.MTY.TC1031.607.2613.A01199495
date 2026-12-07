@@ -350,4 +350,4 @@ TODAS LAS PRUEBAS DEL PASO 4 PASARON
 
 ## Video
 
-Enlace pendiente de agregar.
+https://youtu.be/7B_Vm61TTIA
