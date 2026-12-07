@@ -3,6 +3,7 @@
 // Matricula: A01199495
 //
 #include "LectorCSV.h"
+#include "PruebasSalidas.h"
 #include "../../Assignments/Act2.7-Heap/Heap.h"
 #include <iostream>
 #include <sstream>
@@ -31,39 +32,21 @@ void debeLanzar(Funcion funcion, const std::string& mensaje) {
 }
 
 void probarNormalizacion() {
-    verificar(
-        normalizarNombre("  MÁLAGA  ") == "malaga",
-        "Mayusculas y acentos"
-    );
+    verificar(normalizarNombre("  MÁLAGA  ") == "malaga", "Mayusculas y acentos");
+    verificar(normalizarNombre("ÖSTERSUND") == "ostersund", "Dieresis");
+    verificar(normalizarNombre("Höfn") == "hofn", "Nombre islandes");
 
     verificar(
-        normalizarNombre("ÖSTERSUND") == "ostersund",
-        "Dieresis"
-    );
-
-    verificar(
-        normalizarNombre("Höfn") == "hofn",
-        "Nombre islandes"
-    );
-
-    verificar(
-        normalizarNombre("SANTIAGO DE COMPOSTELA") ==
-            "santiago de compostela",
+        normalizarNombre("SANTIAGO DE COMPOSTELA") == "santiago de compostela",
         "Espacios internos"
     );
 
-    verificar(
-        normalizarNombre("Ma\xCC\x81laga") == "malaga",
-        "Acento combinante"
-    );
-
+    verificar(normalizarNombre("Ma\xCC\x81laga") == "malaga", "Acento combinante");
     verificar(normalizarNombre(" ") == "", "Entrada vacia");
 
     debeLanzar(
         [] {
-            normalizarNombre(
-                std::string(1, static_cast<char>(0xC3))
-            );
+            normalizarNombre(std::string(1, static_cast<char>(0xC3)));
         },
         "UTF-8 incompleto"
     );
@@ -80,55 +63,32 @@ void probarNormalizacion() {
 void probarHash() {
     TablaCiudades tabla;
 
-    verificar(
-        tabla.estadisticas().m == 11,
-        "Capacidad inicial 11"
-    );
+    verificar(tabla.estadisticas().m == 11, "Capacidad inicial 11");
 
     // 'a' y 'l' colisionan: 97 % 11 = 108 % 11 = 9.
     tabla.insertar("a", 10);
     tabla.insertar("l", 20);
 
-    verificar(
-        tabla.buscar("l").comparaciones == 2,
-        "Cadena y costo de busqueda"
-    );
+    verificar(tabla.buscar("l").comparaciones == 2, "Cadena y costo de busqueda");
+    verificar(tabla.buscar("l").indice == 20, "Valor ciudad -> indice");
 
     verificar(
-        tabla.buscar("l").indice == 20,
-        "Valor ciudad -> indice"
-    );
-
-    verificar(
-        tabla.buscar("w").comparaciones == 2 &&
-        !tabla.buscar("w").encontrada,
+        tabla.buscar("w").comparaciones == 2 && !tabla.buscar("w").encontrada,
         "Busqueda fallida en cadena con colision"
     );
 
-    verificar(
-        !tabla.insertar("a", 999),
-        "No reemplazar duplicados"
-    );
-
-    verificar(
-        tabla.buscar("a").indice == 10,
-        "Conservar primer indice"
-    );
+    verificar(!tabla.insertar("a", 999), "No reemplazar duplicados");
+    verificar(tabla.buscar("a").indice == 10, "Conservar primer indice");
 
     const auto e = tabla.estadisticas();
 
     verificar(
-        e.n == 2 &&
-        e.vacias == 10 &&
-        e.listaMax == 2 &&
-        e.promedioExitoso == 1.5,
+        e.n == 2 && e.vacias == 10 &&
+        e.listaMax == 2 && e.promedioExitoso == 1.5,
         "Estadisticas de cadena conocida"
     );
 
-    debeLanzar(
-        [&] { tabla.insertar("", 0); },
-        "Clave vacia"
-    );
+    debeLanzar([&] { tabla.insertar("", 0); }, "Clave vacia");
 
     TablaCiudades crecimiento;
 
@@ -136,10 +96,7 @@ void probarHash() {
         crecimiento.insertar("ciudad" + std::to_string(i), i);
     }
 
-    verificar(
-        crecimiento.estadisticas().m == 11,
-        "8/11 no dispara rehash"
-    );
+    verificar(crecimiento.estadisticas().m == 11, "8/11 no dispara rehash");
 
     crecimiento.insertar("ciudad8", 8);
 
@@ -170,8 +127,7 @@ void probarHash() {
     );
 
     for (std::size_t i = 0; i < 36; ++i) {
-        const auto resultado =
-            crecimiento.buscar("ciudad" + std::to_string(i));
+        const auto resultado = crecimiento.buscar("ciudad" + std::to_string(i));
 
         verificar(
             resultado.encontrada && resultado.indice == i,
@@ -187,15 +143,8 @@ void probarHash() {
         primerCaracter.insertar(clave, 0);
     }
 
-    verificar(
-        polinomial.estadisticas().listaMax == 1,
-        "Horner usa todos los caracteres"
-    );
-
-    verificar(
-        primerCaracter.estadisticas().listaMax == 3,
-        "Hash del primer caracter"
-    );
+    verificar(polinomial.estadisticas().listaMax == 1, "Horner usa todos los caracteres");
+    verificar(primerCaracter.estadisticas().listaMax == 3, "Hash del primer caracter");
 
     std::cout
         << "[OK] Hash: colisiones, comparaciones, duplicados "
@@ -205,23 +154,14 @@ void probarHash() {
 void probarHeapExistente() {
     MinHeap<int> heap;
 
-    for (int valor : {5, 2, 8, 2, 1, 7}) {
-        heap.push(valor);
-    }
+    for (int valor : {5, 2, 8, 2, 1, 7}) heap.push(valor);
 
     for (int esperado : {1, 2, 2, 5, 7, 8}) {
-        verificar(
-            heap.pop() == esperado,
-            "Orden del MinHeap existente"
-        );
+        verificar(heap.pop() == esperado, "Orden del MinHeap existente");
     }
 
     verificar(heap.empty(), "Heap vacio despues de extraer");
-
-    debeLanzar(
-        [&] { heap.pop(); },
-        "Pop vacio debe lanzar"
-    );
+    debeLanzar([&] { heap.pop(); }, "Pop vacio debe lanzar");
 
     using Pendiente = std::pair<long long, std::size_t>;
     MinHeap<Pendiente> pendientes;
@@ -230,20 +170,9 @@ void probarHeapExistente() {
     pendientes.push({3, 4});
     pendientes.push({3, 1});
 
-    verificar(
-        pendientes.pop() == Pendiente{3, 1},
-        "Desempate del heap por indice"
-    );
-
-    verificar(
-        pendientes.pop() == Pendiente{3, 4},
-        "Costo menor primero"
-    );
-
-    verificar(
-        pendientes.pop() == Pendiente{10, 2},
-        "Costo mayor al final"
-    );
+    verificar(pendientes.pop() == Pendiente{3, 1}, "Desempate del heap por indice");
+    verificar(pendientes.pop() == Pendiente{3, 4}, "Costo menor primero");
+    verificar(pendientes.pop() == Pendiente{10, 2}, "Costo mayor al final");
 
     std::cout
         << "[OK] MinHeap reutilizado sin cambios de Act2.7 "
@@ -254,47 +183,29 @@ void probarGrafoManual() {
     GrafoCiudades grafo;
 
     verificar(
-        grafo.agregarRuta({
-            "Málaga", "Madrid",
-            {true, 160, 504},
-            {true, 315, 450}
-        }),
+        grafo.agregarRuta({"Málaga", "Madrid", {true, 160, 504}, {true, 315, 450}}),
         "Ruta 1"
     );
 
     verificar(
-        grafo.agregarRuta({
-            "Madrid", "Sevilla",
-            {},
-            {true, 175, 430}
-        }),
+        grafo.agregarRuta({"Madrid", "Sevilla", {}, {true, 175, 430}}),
         "Ruta 2"
     );
 
     verificar(
-        grafo.agregarRuta({
-            "Sevilla", "Madrid",
-            {true, 155, 474},
-            {true, 180, 435}
-        }),
+        grafo.agregarRuta({"Sevilla", "Madrid", {true, 155, 474}, {true, 180, 435}}),
         "Ruta 3"
     );
 
-    verificar(
-        grafo.cantidadCiudades() == 3,
-        "Tres vertices, sin repetir Madrid"
-    );
+    verificar(grafo.cantidadCiudades() == 3, "Tres vertices, sin repetir Madrid");
 
     verificar(
-        grafo.buscarCiudad("MALAGA").indice ==
-        grafo.buscarCiudad("Málaga").indice,
+        grafo.buscarCiudad("MALAGA").indice == grafo.buscarCiudad("Málaga").indice,
         "Buscar por clave normalizada"
     );
 
     verificar(
-        grafo.ciudad(
-            grafo.buscarCiudad("malaga").indice
-        ).original == "Málaga",
+        grafo.ciudad(grafo.buscarCiudad("malaga").indice).original == "Málaga",
         "Conservar nombre original"
     );
 
@@ -304,11 +215,7 @@ void probarGrafoManual() {
     );
 
     verificar(
-        !grafo.agregarRuta({
-            "MALAGA", "MADRID",
-            {true, 1, 1},
-            {}
-        }),
+        !grafo.agregarRuta({"MALAGA", "MADRID", {true, 1, 1}, {}}),
         "Duplicado normalizado"
     );
 
@@ -334,22 +241,14 @@ void probarGrafoManual() {
 
     debeLanzar(
         [&] {
-            grafo.agregarRuta({
-                "Fantasma", "Fantasma",
-                {true, 1, 1},
-                {}
-            });
+            grafo.agregarRuta({"Fantasma", "Fantasma", {true, 1, 1}, {}});
         },
         "Rechazar autoruta"
     );
 
     debeLanzar(
         [&] {
-            grafo.agregarRuta({
-                "Fantasma", "Madrid",
-                {},
-                {}
-            });
+            grafo.agregarRuta({"Fantasma", "Madrid", {}, {}});
         },
         "Rechazar ruta sin medios"
     );
@@ -360,8 +259,7 @@ void probarGrafoManual() {
     );
 
     std::cout
-        << "[OK] Grafo manual: dirigido, dos medios, "
-        << "pesos y ciudades validas\n";
+        << "[OK] Grafo manual: dirigido, dos medios, pesos y ciudades validas\n";
 }
 
 // IA (resumen): "Dame tambien los tests". Aceptada: CSV pequeno con errores para comprobar cada descarte.
@@ -373,10 +271,7 @@ void probarValidacion() {
         "Duraciones mayores a 24 h"
     );
 
-    verificar(
-        formatoTiempo(minutos) == "27:05",
-        "Impresion de duracion"
-    );
+    verificar(formatoTiempo(minutos) == "27:05", "Impresion de duracion");
 
     verificar(
         convertirTiempo("0:00", minutos) && minutos == 0,
@@ -384,14 +279,8 @@ void probarValidacion() {
     );
 
     for (const auto& tiempo : {
-        "1:60",
-        "1:5",
-        "1:000",
-        "-1:20",
-        "a:20",
-        "1:2x",
-        "1::2",
-        "999999999999999999999999:00"
+        "1:60", "1:5", "1:000", "-1:20",
+        "a:20", "1:2x", "1::2", "999999999999999999999999:00"
     }) {
         verificar(
             !convertirTiempo(tiempo, minutos),
@@ -400,11 +289,7 @@ void probarValidacion() {
     }
 
     for (const auto& distancia : {
-        "-1",
-        "1.5",
-        "abc",
-        "+3",
-        "999999999999999999999999"
+        "-1", "1.5", "abc", "+3", "999999999999999999999999"
     }) {
         long long km = 0;
 
@@ -418,29 +303,18 @@ void probarValidacion() {
     std::string motivo;
 
     verificar(
-        !validarRuta(
-            separarCampos("A,B,1:00,0,,"),
-            ruta,
-            motivo
-        ),
+        !validarRuta(separarCampos("A,B,1:00,0,,"), ruta, motivo),
         "Distancia cero invalida"
     );
 
     verificar(
-        !validarRuta(
-            separarCampos("A,B,1:00,,,"),
-            ruta,
-            motivo
-        ),
+        !validarRuta(separarCampos("A,B,1:00,,,"), ruta, motivo),
         "Medio incompleto"
     );
 
     verificar(
-        validarRuta(
-            separarCampos("A,B,,,27:05,10"),
-            ruta,
-            motivo
-        ) && !ruta.tren.existe,
+        validarRuta(separarCampos("A,B,,,27:05,10"), ruta, motivo) &&
+        !ruta.tren.existe,
         "Medio ausente valido"
     );
 
@@ -475,10 +349,7 @@ void probarValidacion() {
         "Conteos de CSV sintetico"
     );
 
-    verificar(
-        carga.grafo.cantidadCiudades() == 2,
-        "Solo ciudades validas"
-    );
+    verificar(carga.grafo.cantidadCiudades() == 2, "Solo ciudades validas");
 
     const std::vector<std::size_t> lineas{
         3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14
@@ -491,25 +362,12 @@ void probarValidacion() {
         );
     }
 
-    verificar(
-        carga.rutas[0].tren.km == 504,
-        "Conservar primera conexion"
-    );
-
-    verificar(
-        carga.rutas[1].carro.minutos == 1625,
-        "Duracion larga conservada"
-    );
+    verificar(carga.rutas[0].tren.km == 504, "Conservar primera conexion");
+    verificar(carga.rutas[1].carro.minutos == 1625, "Duracion larga conservada");
 
     for (const auto& nombre : {
-        "Graz",
-        "Fantasma",
-        "SinMedios",
-        "DistanciaMala",
-        "Incompleta",
-        "Extra",
-        "SoloDestino",
-        "DestinoInvalido"
+        "Graz", "Fantasma", "SinMedios", "DistanciaMala",
+        "Incompleta", "Extra", "SoloDestino", "DestinoInvalido"
     }) {
         verificar(
             !carga.grafo.buscarCiudad(nombre).encontrada,
@@ -518,11 +376,7 @@ void probarValidacion() {
     }
 
     std::istringstream vacio;
-
-    debeLanzar(
-        [&] { cargarCSV(vacio); },
-        "CSV vacio"
-    );
+    debeLanzar([&] { cargarCSV(vacio); }, "CSV vacio");
 
     std::istringstream soloEncabezado("a,b,c,d,e,f\n");
 
@@ -532,8 +386,7 @@ void probarValidacion() {
     );
 
     std::cout
-        << "[OK] CSV sintetico: reglas de descarte, "
-        << "CRLF, lineas y desbordamiento\n";
+        << "[OK] CSV sintetico: reglas de descarte, CRLF, lineas y desbordamiento\n";
 }
 
 void probarArchivoReal(const std::string& archivo) {
@@ -600,8 +453,7 @@ void probarArchivoReal(const std::string& archivo) {
     );
 
     const auto split = carga.grafo.buscarCiudad("Split").indice;
-    const auto dubrovnik =
-        carga.grafo.buscarCiudad("Dubrovnik").indice;
+    const auto dubrovnik = carga.grafo.buscarCiudad("Dubrovnik").indice;
 
     bool encontrada = false;
 
@@ -625,10 +477,7 @@ void probarArchivoReal(const std::string& archivo) {
         << carga.errores.size() << " descartados, "
         << carga.grafo.cantidadCiudades() << " ciudades\n";
 
-    imprimirEstadisticas(
-        std::cout,
-        carga.grafo.estadisticasHash()
-    );
+    imprimirEstadisticas(std::cout, carga.grafo.estadisticasHash());
 }
 
 int main(int argc, char* argv[]) {
@@ -643,7 +492,9 @@ int main(int argc, char* argv[]) {
             argc > 1 ? argv[1] : "data/EuropeCities2026.csv"
         );
 
-        std::cout << "TODAS LAS PRUEBAS DEL PASO 1 PASARON\n";
+        probarOrdenYAdyacencias();
+
+        std::cout << "TODAS LAS PRUEBAS DEL PASO 2 PASARON\n";
     } catch (const std::exception& error) {
         std::cerr << "[FALLO] " << error.what() << '\n';
         return 1;

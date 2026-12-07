@@ -74,6 +74,9 @@ add_executable(Evidence4
         Evidences/Evidence4/Ruta.h
         Evidences/Evidence4/GrafoCiudades.h
         Evidences/Evidence4/LectorCSV.h
+        Evidences/Evidence4/OrdenCiudades.h
+        Evidences/Evidence4/Salidas.h
+        Evidences/Evidence4/PruebasSalidas.h
 )
 
 add_executable(Evidence4Tests
