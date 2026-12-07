@@ -6,6 +6,7 @@
 #include "PruebasSalidas.h"
 #include "PruebasRecorridos.h"
 #include "PruebasDijkstra.h"
+#include "PruebasExperimentoHash.h"
 #include "../../Assignments/Act2.7-Heap/Heap.h"
 #include <iostream>
 #include <sstream>
@@ -497,8 +498,9 @@ int main(int argc, char* argv[]) {
         probarOrdenYAdyacencias();
         probarRecorridos();
         probarDijkstra();
+        probarExperimentoHash();
 
-        std::cout << "TODAS LAS PRUEBAS DEL PASO 4 PASARON\n";
+        std::cout << "TODAS LAS PRUEBAS DEL PASO 5 PASARON\n";
     } catch (const std::exception& error) {
         std::cerr << "[FALLO] " << error.what() << '\n';
         return 1;

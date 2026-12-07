@@ -81,6 +81,8 @@ add_executable(Evidence4
         Evidences/Evidence4/PruebasRecorridos.h
         Evidences/Evidence4/Dijkstra.h
         Evidences/Evidence4/PruebasDijkstra.h
+        Evidences/Evidence4/ExperimentoHash.h
+        Evidences/Evidence4/PruebasExperimentoHash.h
 )
 
 add_executable(Evidence4Tests

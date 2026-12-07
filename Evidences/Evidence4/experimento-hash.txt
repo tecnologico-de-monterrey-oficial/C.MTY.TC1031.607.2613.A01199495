@@ -1,0 +1,21 @@
+Experimento B.3 - Funciones hash
+Mismas ciudades, mismo orden de insercion y mismo rehash.
+Inicio m=11; rehash al primer primo >= 2m cuando alfa > 0.75.
+
+Dato                        Polinomial        Primer caracter
+Ciudades (n)                85                85
+Capacidad final (m)         197               197
+Factor de carga (alfa)      0.4315            0.4315
+Casillas vacias             127               176
+Lista mas larga             3                 15
+Rehashes                    4                 4
+Comparaciones promedio      1.2000            3.6471
+
+Polinomial: prediccion=56 | lista real=3 | coincide=no
+Primer caracter: prediccion=11 | lista real=15 | coincide=no
+
+El promedio se midio buscando cada ciudad una vez en cada tabla.
+Solo se cuentan comparaciones de claves dentro de las cadenas.
+Con el primer caracter, las ciudades con la misma inicial siempre colisionan.
+El rehash cambia la capacidad, pero esas ciudades siguen juntas.
+Horner utiliza todos los caracteres de la clave normalizada.

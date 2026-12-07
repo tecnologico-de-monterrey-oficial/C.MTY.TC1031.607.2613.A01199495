@@ -6,6 +6,7 @@
 #include "Salidas.h"
 #include "Recorridos.h"
 #include "Dijkstra.h"
+#include "ExperimentoHash.h"
 #include <exception>
 #include <iomanip>
 #include <iostream>
@@ -14,11 +15,9 @@
 
 using namespace evidencia4;
 
-bool pedirPosicion(
-    const GrafoCiudades& grafo,
-    const std::string& ciudad,
-    std::size_t& posicion
-) {
+bool pedirPosicion(const GrafoCiudades& grafo,
+                  const std::string& ciudad,
+                  std::size_t& posicion) {
     posicion = 0;
 
     if (!grafo.buscarCiudad(ciudad).encontrada) {
@@ -29,31 +28,30 @@ bool pedirPosicion(
     std::string linea;
 
     while (true) {
-        std::cout
-            << "Antes de ordenar, en que posicion crees que quedara "
-            << ciudad
-            << "? (1 a " << grafo.cantidadCiudades() << "): ";
+        std::cout << "Antes de ordenar, en que posicion crees que quedara "
+                  << ciudad << "? (1 a "
+                  << grafo.cantidadCiudades() << "): ";
 
-        if (!std::getline(std::cin, linea)) return false;
+        if (!std::getline(std::cin, linea)) {
+            return false;
+        }
 
         std::istringstream entrada(linea);
-        std::size_t valor = 0;
+        long long valor = 0;
 
         if (entrada >> valor) {
             entrada >> std::ws;
 
-            if (
-                entrada.eof() &&
+            if (entrada.eof() &&
                 valor >= 1 &&
-                valor <= grafo.cantidadCiudades()
-            ) {
-                posicion = valor;
+                static_cast<std::size_t>(valor) <=
+                    grafo.cantidadCiudades()) {
+                posicion = static_cast<std::size_t>(valor);
                 return true;
-            }
+                    }
         }
 
-        std::cout
-            << "Escribe una posicion entera dentro del rango.\n";
+        std::cout << "Escribe una posicion entera dentro del rango.\n";
     }
 }
 
@@ -97,9 +95,7 @@ bool opcionCiudades(const GrafoCiudades& grafo) {
             << "Que pasaria si compararas los string directamente, "
             << "sin normalizar? ";
 
-        if (!std::getline(std::cin, prediccionBytes)) {
-            return false;
-        }
+        if (!std::getline(std::cin, prediccionBytes)) return false;
 
         prediccionBytes = recortar(prediccionBytes);
 
@@ -124,13 +120,8 @@ bool opcionCiudades(const GrafoCiudades& grafo) {
         << prediccionBytes
         << '\n';
 
-    compararPrediccion(
-        grafo, orden, bytes, "Málaga", malaga
-    );
-
-    compararPrediccion(
-        grafo, orden, bytes, "Östersund", ostersund
-    );
+    compararPrediccion(grafo, orden, bytes, "Málaga", malaga);
+    compararPrediccion(grafo, orden, bytes, "Östersund", ostersund);
 
     std::cout
         << '\n'
@@ -147,10 +138,7 @@ void opcionAdyacencias(const GrafoCiudades& grafo) {
 
     std::cout << '\n' << contenido;
 
-    imprimirEstadisticas(
-        std::cout,
-        grafo.estadisticasHash()
-    );
+    imprimirEstadisticas(std::cout, grafo.estadisticasHash());
 
     std::cout << "Archivo generado: output602-2.out\n";
 }
@@ -201,15 +189,8 @@ bool opcionRecorridos(const GrafoCiudades& grafo) {
     const auto bfs = recorridos.bfs(inicio);
     const auto dfs = recorridos.dfs(inicio);
 
-    guardarSalida(
-        "output602-3.out",
-        textoRecorrido(grafo, bfs)
-    );
-
-    guardarSalida(
-        "output602-4.out",
-        textoRecorrido(grafo, dfs)
-    );
+    guardarSalida("output602-3.out", textoRecorrido(grafo, bfs));
+    guardarSalida("output602-4.out", textoRecorrido(grafo, dfs));
 
     std::cout
         << "\nBFS desde " << grafo.ciudad(inicio).original
@@ -380,14 +361,11 @@ bool opcionRutas(const GrafoCiudades& grafo) {
                 << "Las rutas mas rapidas de tren y carro tardan lo mismo.\n";
         }
     } else if (trenTiempo.existe) {
-        std::cout
-            << "Solo hay ruta en tren entre estas ciudades.\n";
+        std::cout << "Solo hay ruta en tren entre estas ciudades.\n";
     } else if (carroTiempo.existe) {
-        std::cout
-            << "Solo hay ruta en carro entre estas ciudades.\n";
+        std::cout << "Solo hay ruta en carro entre estas ciudades.\n";
     } else {
-        std::cout
-            << "No hay ruta por ninguno de los dos medios.\n";
+        std::cout << "No hay ruta por ninguno de los dos medios.\n";
     }
 
     return true;
@@ -416,6 +394,7 @@ int main(int argc, char* argv[]) {
                 << "3. Recorridos BFS y DFS\n"
                 << "4. Rutas entre dos ciudades\n"
                 << "5. Salir\n"
+                << "6. Experimento de funciones hash\n"
                 << "Opcion: ";
 
             if (!std::getline(std::cin, opcion)) break;
@@ -428,16 +407,15 @@ int main(int argc, char* argv[]) {
                 opcion != "1" &&
                 opcion != "2" &&
                 opcion != "3" &&
-                opcion != "4"
+                opcion != "4" &&
+                opcion != "6"
             ) {
-                std::cout
-                    << "Opcion invalida. Elige del 1 al 5.\n";
+                std::cout << "Opcion invalida. Elige del 1 al 6.\n";
                 continue;
             }
 
             if (carga.grafo.cantidadCiudades() == 0) {
-                std::cout
-                    << "No hay ciudades validas para mostrar.\n";
+                std::cout << "No hay ciudades validas para mostrar.\n";
                 continue;
             }
 
@@ -448,8 +426,16 @@ int main(int argc, char* argv[]) {
                     opcionAdyacencias(carga.grafo);
                 } else if (opcion == "3") {
                     if (!opcionRecorridos(carga.grafo)) break;
-                } else {
+                } else if (opcion == "4") {
                     if (!opcionRutas(carga.grafo)) break;
+                } else {
+                    if (!ejecutarExperimentoHash(
+                        carga.grafo,
+                        std::cin,
+                        std::cout
+                    )) {
+                        break;
+                    }
                 }
             } catch (const std::exception& error) {
                 std::cout << "Error: " << error.what() << '\n';
